@@ -13,17 +13,13 @@ public class ServicioAdquisiciones(
         await repositorioAdquisiciones.AgregarAsync(adquisicion);
         return adquisicion.Id;
     }
+     public async Task<List<Adquisicion>> ObtenerTodasAsync() =>
+        await repositorioAdquisiciones.ObtenerTodasAsync();
 
-    public async Task<List<Adquisicion>> ObtenerTodasAsync()
-    {
-        return await repositorioAdquisiciones.ObtenerTodasAsync();
-    }
+     public async Task<Adquisicion?> ObtenerPorIdAsync(int id) =>
+        await repositorioAdquisiciones.ObtenerPorIdAsync(id);
 
-    public async Task<Adquisicion?> ObtenerPorIdAsync(int id)
-    {
-        return await repositorioAdquisiciones.ObtenerPorIdAsync(id);
-    }
-
+  
     public async Task ModificarAdquisicionAsync(
     int id,
     decimal presupuesto,
@@ -40,7 +36,8 @@ public class ServicioAdquisiciones(
         Adquisicion adquisicion = await repositorioAdquisiciones.ObtenerPorIdAsync(id)
             ?? throw new KeyNotFoundException($"No se encontró la adquisición con ID {id}.");
 
-        List<(string Campo, string ValorAnterior, string ValorNuevo)> cambios = [];
+
+        List<(string Campo, string ValorAnterior, string ValorNuevo)> cambios = new List<(string Campo, string ValorAnterior, string ValorNuevo)>();
 
         if (adquisicion.Presupuesto != presupuesto)
             cambios.Add(("Presupuesto", adquisicion.Presupuesto.ToString(), presupuesto.ToString()));
@@ -66,7 +63,7 @@ public class ServicioAdquisiciones(
         if (adquisicion.Documentacion != documentacion)
             cambios.Add(("Documentación", adquisicion.Documentacion, documentacion));
 
-        foreach ((string Campo, string ValorAnterior, string ValorNuevo) in cambios)
+         foreach ((string Campo, string ValorAnterior, string ValorNuevo) in cambios)
         {
             await servicioHistorial.RegistrarCambioAsync(id, Campo, ValorAnterior, ValorNuevo, usuarioModificador);
         }
@@ -79,11 +76,11 @@ public class ServicioAdquisiciones(
         adquisicion.ModificarTipoBienServicio(tipoBienServicio, usuarioModificador);
         adquisicion.ModificarValorUnitario(valorUnitario, usuarioModificador);
         adquisicion.ModificarDocumentacion(documentacion, usuarioModificador);
-
+      
         await repositorioAdquisiciones.ActualizarAsync(adquisicion);
     }
 
-    public async Task DesactivarAdquisicionAsync(int id, string usuarioModificador)
+     public async Task DesactivarAdquisicionAsync(int id, string usuarioModificador)
     {
         Adquisicion adquisicion = await repositorioAdquisiciones.ObtenerPorIdAsync(id)
             ?? throw new KeyNotFoundException($"No se encontró la adquisición con ID {id}.");
@@ -92,6 +89,19 @@ public class ServicioAdquisiciones(
         {
             adquisicion.Desactivar(usuarioModificador);
             await servicioHistorial.RegistrarCambioAsync(id, "Estado", "Activo", "Inactivo", usuarioModificador);
+            await repositorioAdquisiciones.ActualizarAsync(adquisicion);
+        }
+    }
+
+    public async Task ReactivarAdquisicionAsync(int id, string usuarioModificador)
+    {
+        Adquisicion adquisicion = await repositorioAdquisiciones.ObtenerPorIdAsync(id)
+            ?? throw new KeyNotFoundException($"No se encontró la adquisición con ID {id}.");
+
+        if (!adquisicion.Activo)
+        {
+            adquisicion.Reactivar(usuarioModificador);
+            await servicioHistorial.RegistrarCambioAsync(id, "Estado", "Inactivo", "Activo", usuarioModificador);
             await repositorioAdquisiciones.ActualizarAsync(adquisicion);
         }
     }

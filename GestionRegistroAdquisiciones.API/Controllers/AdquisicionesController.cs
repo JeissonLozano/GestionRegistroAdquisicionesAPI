@@ -42,6 +42,51 @@ public class AdquisicionesController(IMediator mediator) : ControllerBase
         return Ok(adquisiciones);
     }
 
+    [HttpGet("filtrar")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [SwaggerOperation(
+        Summary = "Filtrar adquisiciones",
+        Description = "Retorna adquisiciones filtradas por diferentes criterios"
+    )]
+    [SwaggerResponse(200, "Lista de adquisiciones filtradas obtenida exitosamente")]
+    public async Task<IActionResult> FiltrarAdquisiciones(
+        [FromQuery] string? unidadAdministrativa = null,
+        [FromQuery] string? tipoBienServicio = null,
+        [FromQuery] decimal? presupuestoMin = null,
+        [FromQuery] decimal? presupuestoMax = null,
+        [FromQuery] DateTime? fechaDesde = null,
+        [FromQuery] DateTime? fechaHasta = null,
+        [FromQuery] string? proveedor = null,
+        [FromQuery] bool? activo = null)
+    {
+        var query = new FiltrarAdquisicionesQuery(
+            unidadAdministrativa,
+            tipoBienServicio,
+            presupuestoMin,
+            presupuestoMax,
+            fechaDesde,
+            fechaHasta,
+            proveedor,
+            activo
+        );
+        
+        var adquisiciones = await mediator.Send(query);
+        return Ok(adquisiciones);
+    }
+
+    [HttpGet("estadisticas")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [SwaggerOperation(
+        Summary = "Obtener estadísticas de adquisiciones",
+        Description = "Retorna estadísticas generales de las adquisiciones en el sistema"
+    )]
+    [SwaggerResponse(200, "Estadísticas obtenidas exitosamente")]
+    public async Task<IActionResult> ObtenerEstadisticas()
+    {
+        var estadisticas = await mediator.Send(new ObtenerEstadisticasQuery());
+        return Ok(estadisticas);
+    }
+
     [HttpGet("{id:int}")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -94,6 +139,23 @@ public class AdquisicionesController(IMediator mediator) : ControllerBase
     public async Task<IActionResult> DesactivarAdquisicion([Range(1, int.MaxValue)] int id)
     {
         await mediator.Send(new DesactivarAdquisicionCommand(id, "UsuarioSistema"));
+        return NoContent();
+    }
+
+    [HttpPut("{id:int}/reactivar")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [SwaggerOperation(
+        Summary = "Reactivar adquisición",
+        Description = "Cambia el estado de una adquisición de inactiva a activa"
+    )]
+    [SwaggerResponse(204, "Adquisición reactivada exitosamente")]
+    [SwaggerResponse(400, "ID de adquisición inválido")]
+    [SwaggerResponse(404, "Adquisición no encontrada")]
+    public async Task<IActionResult> ReactivarAdquisicion([Range(1, int.MaxValue)] int id)
+    {
+        await mediator.Send(new ReactivarAdquisicionCommand(id, "UsuarioSistema"));
         return NoContent();
     }
 }

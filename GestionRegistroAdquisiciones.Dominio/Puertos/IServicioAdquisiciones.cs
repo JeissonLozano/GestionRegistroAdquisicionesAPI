@@ -6,11 +6,11 @@ public interface IServicioAdquisiciones
 {
     Task<int> CrearAdquisicionAsync(Adquisicion adquisicion);
 
-    Task<List<Adquisicion>> ObtenerTodasAsync();
+     Task<List<Adquisicion>> ObtenerTodasAsync();
 
     Task<Adquisicion?> ObtenerPorIdAsync(int id);
 
-    Task ModificarAdquisicionAsync(
+     Task ModificarAdquisicionAsync(
         int id,
         decimal presupuesto,
         string unidadAdministrativa,
@@ -24,4 +24,5 @@ public interface IServicioAdquisiciones
     );
 
     Task DesactivarAdquisicionAsync(int id, string usuarioModificador);
+    Task ReactivarAdquisicionAsync(int id, string usuarioModificador);
 }

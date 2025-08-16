@@ -48,10 +48,9 @@ public static class ExtensionInyeccionDependencias
         this IServiceCollection servicios
     )
     {
-        servicios.AddDbContext<ContextoBaseDatos>((serviceProvider, options) =>
-        {
-            options.UseInMemoryDatabase("BaseDeDatosMemoria");
-        });
+        servicios.AddDbContext<ContextoBaseDatos>(opciones =>
+            opciones.UseInMemoryDatabase("BaseDeDatosMemoria")
+        );
 
         return servicios;
     }

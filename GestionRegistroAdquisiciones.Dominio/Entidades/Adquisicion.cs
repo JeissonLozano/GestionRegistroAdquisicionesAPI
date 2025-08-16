@@ -28,11 +28,8 @@ public class Adquisicion : EntidadDominio
         string documentacion
     )
     {
-        if (presupuesto <= 0) throw new ArgumentException("El presupuesto debe ser mayor a 0.");
-        if (cantidad <= 0) throw new ArgumentException("La cantidad debe ser mayor a 0.");
-        if (valorUnitario <= 0) throw new ArgumentException("El valor unitario debe ser mayor a 0.");
-        if (string.IsNullOrWhiteSpace(proveedor)) throw new ArgumentException("El proveedor no puede estar vacío.");
-
+        ValidarDatosCreacion(presupuesto, cantidad, valorUnitario, fechaAdquisicion, proveedor, unidadAdministrativa, tipoBienServicio);
+        
         Presupuesto = presupuesto;
         UnidadAdministrativa = unidadAdministrativa;
         TipoBienServicio = tipoBienServicio;
@@ -40,71 +37,159 @@ public class Adquisicion : EntidadDominio
         ValorUnitario = valorUnitario;
         FechaAdquisicion = fechaAdquisicion;
         Proveedor = proveedor;
-        Documentacion = documentacion;
+        Documentacion = documentacion ?? string.Empty;
         Activo = true;
         FechaCreacion = DateTime.UtcNow;
         FechaModificacion = DateTime.UtcNow;
+        
+        ValidarPresupuesto();
+    }
+
+    private static void ValidarDatosCreacion(
+        decimal presupuesto, 
+        int cantidad, 
+        decimal valorUnitario, 
+        DateTime fechaAdquisicion, 
+        string proveedor, 
+        string unidadAdministrativa, 
+        string tipoBienServicio)
+    {
+        if (presupuesto <= 0) 
+            throw new ArgumentException("El presupuesto debe ser mayor a 0.");
+        
+        if (cantidad <= 0) 
+            throw new ArgumentException("La cantidad debe ser mayor a 0.");
+        
+        if (valorUnitario <= 0) 
+            throw new ArgumentException("El valor unitario debe ser mayor a 0.");
+        
+        if (string.IsNullOrWhiteSpace(proveedor)) 
+            throw new ArgumentException("El proveedor no puede estar vacío.");
+        
+        if (string.IsNullOrWhiteSpace(unidadAdministrativa)) 
+            throw new ArgumentException("La unidad administrativa no puede estar vacía.");
+        
+        if (string.IsNullOrWhiteSpace(tipoBienServicio)) 
+            throw new ArgumentException("El tipo de bien o servicio no puede estar vacío.");
+        
+        if (fechaAdquisicion > DateTime.UtcNow) 
+            throw new ArgumentException("La fecha de adquisición no puede ser en el futuro.");
+        
+        if (proveedor.Length > 200) 
+            throw new ArgumentException("El proveedor no puede exceder 200 caracteres.");
+        
+        if (unidadAdministrativa.Length > 150) 
+            throw new ArgumentException("La unidad administrativa no puede exceder 150 caracteres.");
+        
+        if (tipoBienServicio.Length > 150) 
+            throw new ArgumentException("El tipo de bien o servicio no puede exceder 150 caracteres.");
+    }
+
+    private void ValidarPresupuesto()
+    {
+        if (ValorTotal > Presupuesto)
+            throw new ArgumentException($"El valor total ({ValorTotal:C}) no puede exceder el presupuesto asignado ({Presupuesto:C}).");
     }
 
     public void ModificarPresupuesto(decimal nuevoPresupuesto, string usuarioModificador)
     {
-        if (nuevoPresupuesto <= 0) throw new ArgumentException("El presupuesto debe ser mayor a 0.");
+        if (nuevoPresupuesto <= 0) 
+            throw new ArgumentException("El presupuesto debe ser mayor a 0.");
+        
         Presupuesto = nuevoPresupuesto;
+        ValidarPresupuesto();
         ActualizarFechaModificacion();
     }
 
     public void ModificarCantidad(int nuevaCantidad, string usuarioModificador)
     {
-        if (nuevaCantidad <= 0) throw new ArgumentException("La cantidad debe ser mayor a 0.");
+        if (nuevaCantidad <= 0) 
+            throw new ArgumentException("La cantidad debe ser mayor a 0.");
+        
         Cantidad = nuevaCantidad;
+        ValidarPresupuesto();
         ActualizarFechaModificacion();
     }
 
     public void ModificarProveedor(string nuevoProveedor, string usuarioModificador)
     {
-        if (string.IsNullOrWhiteSpace(nuevoProveedor)) throw new ArgumentException("El proveedor no puede estar vacío.");
+        if (string.IsNullOrWhiteSpace(nuevoProveedor)) 
+            throw new ArgumentException("El proveedor no puede estar vacío.");
+        
+        if (nuevoProveedor.Length > 200) 
+            throw new ArgumentException("El proveedor no puede exceder 200 caracteres.");
+        
         Proveedor = nuevoProveedor;
         ActualizarFechaModificacion();
     }
 
     public void ModificarFechaAdquisicion(DateTime nuevaFecha, string usuarioModificador)
     {
-        if (nuevaFecha > DateTime.UtcNow) throw new ArgumentException("La fecha de adquisición no puede ser en el futuro.");
+        if (nuevaFecha > DateTime.UtcNow) 
+            throw new ArgumentException("La fecha de adquisición no puede ser en el futuro.");
+        
         FechaAdquisicion = nuevaFecha;
         ActualizarFechaModificacion();
     }
 
     public void ModificarUnidadAdministrativa(string nuevaUnidad, string usuarioModificador)
     {
-        if (string.IsNullOrWhiteSpace(nuevaUnidad)) throw new ArgumentException("La unidad administrativa no puede estar vacía.");
+        if (string.IsNullOrWhiteSpace(nuevaUnidad)) 
+            throw new ArgumentException("La unidad administrativa no puede estar vacía.");
+        
+        if (nuevaUnidad.Length > 150) 
+            throw new ArgumentException("La unidad administrativa no puede exceder 150 caracteres.");
+        
         UnidadAdministrativa = nuevaUnidad;
         ActualizarFechaModificacion();
     }
 
     public void ModificarTipoBienServicio(string nuevoTipo, string usuarioModificador)
     {
-        if (string.IsNullOrWhiteSpace(nuevoTipo)) throw new ArgumentException("El tipo de bien o servicio no puede estar vacío.");
+        if (string.IsNullOrWhiteSpace(nuevoTipo)) 
+            throw new ArgumentException("El tipo de bien o servicio no puede estar vacío.");
+        
+        if (nuevoTipo.Length > 150) 
+            throw new ArgumentException("El tipo de bien o servicio no puede exceder 150 caracteres.");
+        
         TipoBienServicio = nuevoTipo;
         ActualizarFechaModificacion();
     }
 
     public void ModificarValorUnitario(decimal nuevoValor, string usuarioModificador)
     {
-        if (nuevoValor <= 0) throw new ArgumentException("El valor unitario debe ser mayor a 0.");
+        if (nuevoValor <= 0) 
+            throw new ArgumentException("El valor unitario debe ser mayor a 0.");
+        
         ValorUnitario = nuevoValor;
+        ValidarPresupuesto();
         ActualizarFechaModificacion();
     }
 
     public void ModificarDocumentacion(string nuevaDocumentacion, string usuarioModificador)
     {
-        Documentacion = nuevaDocumentacion;
+        if (nuevaDocumentacion?.Length > 500) 
+            throw new ArgumentException("La documentación no puede exceder 500 caracteres.");
+        
+        Documentacion = nuevaDocumentacion ?? string.Empty;
         ActualizarFechaModificacion();
     }
 
     public void Desactivar(string usuarioModificador)
     {
-        if (!Activo) throw new InvalidOperationException("La adquisición ya está desactivada.");
+        if (!Activo) 
+            throw new InvalidOperationException("La adquisición ya está desactivada.");
+        
         Activo = false;
+        ActualizarFechaModificacion();
+    }
+
+    public void Reactivar(string usuarioModificador)
+    {
+        if (Activo) 
+            throw new InvalidOperationException("La adquisición ya está activa.");
+        
+        Activo = true;
         ActualizarFechaModificacion();
     }
 

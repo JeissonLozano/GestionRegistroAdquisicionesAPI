@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace GestionRegistroAdquisiciones.Dominio.Entidades;
 
-public class EntidadDominio
+public abstract class EntidadDominio
 {
-    public int Id { get; set; }
+    public int Id { get; protected set; }
 }
